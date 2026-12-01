@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" class="[scrollbar-gutter:stable]">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title suffix=" · Phoenix Framework">
+      <%= assigns[:page_title] || "InventoryManagement" %>
+    </.live_title>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
+    </script>
+  </head>
+  <body class="bg-white antialiased">
+
+    <%!-- Header Top Bar with Nav --%>
+    <header class="px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between border-b border-zinc-100 py-3 text-sm">
+        <div class="flex items-center gap-4">
+          <a href="https://pioneerbible.org">
+            <img
+              src="https://upload.wikimedia.org/wikipedia/en/3/39/Pioneer_Bible_Translators_Logo.png"
+              width="36"
+            />
+          </a>
+          <a href="/" class="bg-primary/5 text-primary rounded-full px-2 font-medium leading-6">
+            PNG Inventory Management App
+          </a>
+        </div>
+        <div class="min-[850px]:hidden">
+          <button id="burger-menu" class="focus:outline-none">
+            <svg
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M4 6h16M4 12h16M4 18h16"
+              >
+              </path>
+            </svg>
+          </button>
+        </div>
+        <div class="hidden min-[850px]:flex items-center gap-4 font-semibold leading-6 text-zinc-900">
+          <a href="/activity" class="hover:text-zinc-700 hover:bg-primary/10 rounded-lg px-2 py-1">Activity Page</a>
+          <a href="/intake" class="hover:text-zinc-700 hover:bg-primary/10 rounded-lg px-2 py-1">Intake List</a>
+          <a href="/disbursement" class="hover:text-zinc-700 hover:bg-primary/10 rounded-lg px-2 py-1">Disbursement List</a>
+          <a href="/item" class="rounded-lg bg-zinc-100 px-2 py-1 hover:bg-zinc-200/80">
+            List of All Items <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      <%!-- Hamburger Menu Nav Bar --%>
+      <div
+        id="mobile-menu"
+        class="fixed top-0 right-0 w-64 h-full bg-white shadow-lg p-4 hidden min-[850px]:hidden"
+      >
+        <nav class="flex flex-col items-start gap-4 p-4">
+          <a href="/activity" class="hover:text-zinc-700 hover:bg-primary/10 rounded-lg px-2 py-1">Activity Page</a>
+          <a href="/intake" class="hover:text-zinc-700 hover:bg-primary/10 rounded-lg px-2 py-1">Intake List</a>
+          <a href="/disbursement" class="hover:text-zinc-700 hover:bg-primary/10 rounded-lg px-2 py-1">Disbursement List</a>
+          <a href="/report" class="hover:text-zinc-700 hover:bg-primary/10 rounded-lg px-2 py-1">Reports</a>
+
+          <a href="/item" class="rounded-lg bg-zinc-100 px-2 py-1 hover:bg-zinc-200/80">
+            List of All Items <span aria-hidden="true">&rarr;</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <%!-- Hamburger Menu Expanded Background --%>
+    <div id="grayed-out" class="fixed inset-0 bg-black opacity-50 hidden"></div>
+
+    <%!-- Content --%>
+    <%= @inner_content %>
+
+    <%!-- Hamburger Menu Script --%>
+    <script>
+      document.getElementById('burger-menu').addEventListener('click', function () {
+        var menu = document.getElementById('mobile-menu');
+        var grayed = document.getElementById('grayed-out');
+        menu.classList.toggle('hidden');
+        grayed.classList.toggle('hidden');
+      });
+
+      document.getElementById('grayed-out').addEventListener('click', function () {
+        var menu = document.getElementById('mobile-menu');
+        var grayed = document.getElementById('grayed-out');
+        menu.classList.add('hidden');
+        grayed.classList.add('hidden');
+      });
+    </script>
+  </body>
+</html>

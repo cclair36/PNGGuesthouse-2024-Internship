@@ -1,0 +1,19 @@
+<.header>
+ Account Listing
+  <:actions>
+    <.link href={~p"/account/new"}>
+      <.button>New Account</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table id="account" rows={@account_collection} row_click={&JS.navigate(~p"/account/#{&1}")}>
+  <:col :let={account} label="Account ID"><%= account.account_id %></:col>
+  <:col :let={account} label="Name"><%= account.name %></:col>
+  <:action :let={account}>
+    <div class="sr-only">
+      <.link navigate={~p"/account/#{account}"}>Show</.link>
+    </div>
+    <.link navigate={~p"/account/#{account}/edit"}>Edit</.link>
+  </:action>
+</.table>

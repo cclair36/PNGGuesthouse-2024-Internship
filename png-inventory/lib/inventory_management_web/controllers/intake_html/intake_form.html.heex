@@ -1,0 +1,277 @@
+<style>
+  #new_item_label {
+    display: none !important;
+  }
+ #new_item_name {
+    display: none !important;
+  }
+  .visually-disabled {
+    background-color: whitesmoke;
+  }
+
+  div:has( input:disabled ) {
+    background: white;
+  }
+</style>
+
+<form id="form-method-toggle"></form>
+
+<.simple_form :let={f} for={@changeset} action={@action} id="full-form">
+  <.error :if={@changeset.action}>
+    Oops, something went wrong! Please check the errors below.
+  </.error>
+  <.i_dropdown list_id = "items" field={f[:item_id]} changeset={@changeset} include_deleted={@action != "/intake"} />
+
+  <%= if @action == "/intake" do %>
+  <button class = "phx-submit-loading:opacity-75 rounded-lg bg-zinc-900 
+              hover:bg-zinc-700 mt-5 py-2 px-3 text-sm font-semibold leading-6 
+              text-white active:text-white/80" id="new-item"> New Item </button>
+  <label id = "new_item_label" class="block text-sm font-semibold leading-6 text-zinc-800 mb-2"> Please enter the name of your new item. This will create a new item in your list of items. </label>
+  <.input field={f[:item_name]} id="new_item_name" autocomplete="off" type="text"/>
+  <% end %>
+  <label class="block text-sm font-semibold leading-6 text-zinc-800 mb-2"> Date of Intake: 
+    <%!-- 🟨 Removing this span until we can fix the formatted date to show today's date correctly --%>
+    <%!-- <span class = "text-orange-700 focus:ring-0 sm:text-sm sm:leading-6" id="formatted-date"></span> --%> 
+  <.input field={f[:occured_at]} id="date-intake" type="date"/>
+  </label>
+
+  <div>
+    <legend class="block text-sm font-semibold leading-6 text-zinc-800">Method</legend>
+    <div id="method">
+      <div class="flex items-center ps-4 w-60 border border-zinc-300 rounded">
+        <label class="w-full py-4 ms-2 text-sm font-medium text-zinc-900">
+        <input
+            class="w-4 h-4 text-orange-400 bg-zinc-100 border-zinc-300 focus:ring-orange-500 focus:ring-2"
+            form="form-method-toggle"
+            type="radio"
+            name="form-method-selector"
+            value="individual"
+            checked
+          /> Enter Each Item
+        </label>
+      </div>
+      <div class="flex items-center ps-4 w-60 border border-zinc-300 rounded mt-3">
+        <label class="w-full py-4 ms-2 text-sm font-medium text-zinc-900">
+          <input 
+            class="w-4 h-4 text-orange-400 bg-zinc-100 border-zinc-300 focus:ring-orange-500 focus:ring-2"
+            form="form-method-toggle" 
+            type="radio" 
+            name="form-method-selector" 
+            value="case" 
+            /> Calculate by Case
+        </label>
+      </div>
+    </div>
+    <button type="submit" form="form-method-toggle" class="sr-only">mode</button>
+  </div>
+
+  <div class="grid gap-3 md:grid-cols-2">
+    <div class="bg-orange-100 rounded-md p-2">
+      <fieldset 
+        id="form-input-individual" 
+        class = "form-mode-toggle mt-1" 
+        >
+        <p class="text-sm font-semibold leading-6 text-zinc-800">Price Paid per Item in Kina</p>
+        <div class="flex items-center">
+          <p class= "mr-2 mt-2 text-sm font-semibold leading-6 text-zinc-800">K</p> 
+          <.input field={f[:price_at_intake]} id="price-item" type="number" step="any" min = "0"/>
+        </div>
+        <p class ="text-sm font-semibold leading-6 text-zinc-800">Amount of Individual Items</p>
+        <div class="flex items-center">
+          <.input field={f[:quantity]} id="amount-item" type="number" min = "0"/>
+        </div>
+        <p id = "total-amount" class="text-sm font-semibold leading-6 text-zinc-800">Total price: K0.00</p>
+      </fieldset>
+    </div>
+  
+    <div class="bg-orange-100 rounded-md p-2">
+      <fieldset 
+        id="form-input-case" 
+        class="form-mode-toggle mt-1" 
+        >
+        <label class="block text-sm font-semibold leading-6 text-zinc-800">Amount of Items per Case 
+          <input name="items-per-case" id="item-num" type="number" min = "0"
+            class={["mt-2 block w-full rounded-lg text-zinc-900 focus:ring-0 
+                  sm:text-sm sm:leading-6 phx-no-feedback:border-zinc-300 
+                  phx-no-feedback:focus:border-zinc-400 border-zinc-300 focus:border-zinc-400 ",
+                  "disabled:bg-zinc-100 disabled:text-zinc-500 disabled:border-zinc-200"]}
+                  disabled/>
+        </label>
+        
+        <%!-- input used to calculate price per item--%>
+        <label for="price-case" class="block text-sm font-semibold leading-6 text-zinc-800">Price Paid per Case in Kina 
+        <br>
+        <div class="flex items-center">
+        <p class= "mr-2 mt-2 text-sm font-semibold leading-6 text-zinc-800">K</p> 
+        <input disabled type="number" step="any" id="price-case" min = "0"
+          class={["mt-2 block w-full rounded-lg text-zinc-900 focus:ring-0 
+                    sm:text-sm sm:leading-6 phx-no-feedback:border-zinc-300 
+                    phx-no-feedback:focus:border-zinc-400 border-zinc-300 focus:border-zinc-400",
+                    "disabled:bg-zinc-100 disabled:text-zinc-500 disabled:border-zinc-200"]}/>
+        </div>
+        </label>
+
+        <%!-- input used to calculate number of total items --%>
+        <label for="amount-case" class="block text-sm font-semibold leading-6 text-zinc-800">Amount of Cases 
+        <input disabled type="number" step="any" id="amount-case" min = "0"
+          class={["mt-2 block w-full rounded-lg text-zinc-900 focus:ring-0 
+                    sm:text-sm sm:leading-6 phx-no-feedback:border-zinc-300 
+                    phx-no-feedback:focus:border-zinc-400 border-zinc-300 focus:border-zinc-400",
+                    "disabled:bg-zinc-100 disabled:text-zinc-500 disabled:border-zinc-200"]}/>
+        </label>
+        <button 
+          id="calculator" 
+          class="phx-submit-loading:opacity-75 rounded-lg bg-zinc-900 
+              hover:bg-zinc-700 mt-5 py-2 px-3 text-sm font-semibold leading-6 
+              text-white active:text-white/80 "
+          > Calculate
+        </button>
+        <p class = "text-zinc-700 text-sm"> Hit this button! </p>
+      </fieldset>
+    </div>
+  </div>
+
+  <.s_dropdown field={f[:submitter]} id="input-submitter" placeholder= " Start Typing"  changeset={@changeset} />
+  <.input field={f[:notes]} autocomplete="off" id="Notes" type="text" label="Notes" />
+   <:actions>
+    <.button id="submit-btn">Save Intake</.button>
+  </:actions>
+</.simple_form>  
+
+<script>
+// checkbox hack
+  document.addEventListener("DOMContentLoaded", () => {
+    const modeRadios = document.querySelectorAll(
+      "input[name='form-method-selector']"
+    );
+
+    for (const radio of modeRadios) {
+      console.log(radio);
+      radio.addEventListener("input", () => {
+        radio.form.requestSubmit();
+      });
+    }
+
+    const firstForm = document.getElementById("form-method-toggle");
+
+    firstForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const formData = new FormData(event.currentTarget);
+      const mode = formData.get("form-method-selector");
+
+      console.log(mode);
+
+      // "individual" or "case" logic to show/hide
+      enableInputMethod(`form-input-${mode}`, "form-mode-toggle");
+    });
+  });
+ 
+  function enableInputMethod(id, cls) {
+    // Disable all inputs
+    const allInputs = document.querySelectorAll(`.${cls} input`)
+    for (const input of allInputs) {
+      input.disabled = true;
+      //fieldset.classList.add("visually-disabled"); 
+    }
+
+    // Enable only the selected input
+    const on = document.getElementById(id);
+
+    inputs = on.getElementsByTagName('input');
+    
+    for (const input of inputs) {
+      input.disabled = false;
+    }
+  }
+
+  let isHidden = true;
+  x = document.getElementById("new_item_name");
+  y = document.getElementById("new_item_label");
+
+  const new_item = document.getElementById("new-item");
+
+  if(new_item){
+    new_item.addEventListener("click", function(event){
+    event.preventDefault();
+    if(isHidden){
+      x.id = ''
+      y.id = ''
+      isHidden = false;
+    }
+    else{
+      x.id = 'new_item_name'
+      y.id = 'new_item_label'
+      isHidden = true;
+    }});
+  }
+  
+  document.addEventListener("DOMContentLoaded", function() {
+  // Used to calculate the price per item and total quantity of item and 
+  // save their values to the hidden input fields as well as the <p> tags
+    document.getElementById("calculator").addEventListener("click", function(event) {
+      event.preventDefault();
+      // number of items per case; used only for calculation and not submitted in form
+      const itemNum = document.getElementById("item-num").value;
+      // price per case that will become price per item
+      const priceCase = document.getElementById("price-case").value;
+      // amount of cases that will become total item amount
+      const amountCase = document.getElementById("amount-case").value;
+
+      //calculations
+      const pricePerItem = (priceCase / itemNum).toFixed(2);
+      const itemAmount = amountCase * itemNum; 
+      const totalPrice = pricePerItem * itemAmount;
+
+      document.getElementById("price-item").value = pricePerItem;
+      document.getElementById("amount-item").value = itemAmount;
+      document.getElementById("total-amount").innerHTML = `Total price: K ${totalPrice.toFixed(2)}`
+      enableInputMethod(`form-input-individual`, "form-mode-toggle");
+    });
+
+  });
+
+  // 🟨 Removing this until we can fix the formatted date to show today's date correctly 
+  document.addEventListener("DOMContentLoaded", function() {
+    const dateInput = document.getElementById("date-intake");
+    if (!dateInput.valueAsDate){
+    dateInput.valueAsDate = new Date();
+  }
+  else{
+    dateInput.valueAsDate = dateInput;
+  }
+    // too much repeated code?
+    /**const dateValue = new Date(dateInput.value);
+    const options = { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' };
+    const formattedDate = dateValue.toLocaleDateString(undefined, options);
+    document.getElementById("formatted-date").textContent = formattedDate;
+    if (dateInput) {
+      dateInput.addEventListener("input", function(event) {
+          const dateValue = new Date(dateInput.value);
+          const options = { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' };
+          const formattedDate = dateValue.toLocaleDateString(undefined, options);
+          document.getElementById("formatted-date").textContent = formattedDate;
+      });
+    }**/
+  });
+
+  const price = document.getElementById("price-item");
+  const amount = document.getElementById("amount-item");
+
+  const itemArr = [price, amount];
+
+  function setTotalPrice(item1, item2){
+    const totalPrice = (item1*item2).toFixed(2);
+    document.getElementById("total-amount").innerHTML = `Total price: K ${totalPrice}`
+  }
+
+  document.addEventListener("DOMContentLoaded", () =>{
+    setTotalPrice(price.value, amount.value);
+  });
+
+  itemArr.forEach(item => {
+    item.addEventListener("input", () => {
+      setTotalPrice(price.value, amount.value);
+    });
+  });
+</script>

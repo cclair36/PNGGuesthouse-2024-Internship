@@ -1,0 +1,82 @@
+<.simple_form :let={f} for={@changeset} action={@action}>
+  <.error :if={@changeset.action}>
+    Oops, something went wrong! Please check the errors below.
+  </.error>
+  <label class="block text-sm font-semibold leading-6 text-zinc-800 mb-2"> Date of Disbursement: 
+    <%!-- 🟨 Removing this span until we can fix the formatted date to show today's date correctly --%>
+    <%!-- <span class = "text-orange-700 focus:ring-0 sm:text-sm sm:leading-6" id="formatted-date"></span> --%>
+  <.input field={f[:occured_at]} id="date-disbursement" type="date"/>
+  </label>
+  <.input field={f[:recipient]} type="text" label="Recipient" maxlength="250"/>
+  <.s_dropdown field ={f[:submitter]} id="input-submitter" placeholder= "Start Typing" changeset={@changeset} />
+  <.input field={f[:account_id]} type="select" options={account_dropdown(@changeset)} prompt="(Choose an Account)" label = "Account"/>
+  <.input field={f[:project_id]} type="select" options={project_dropdown(@changeset)} prompt="(Choose a Project)" label = "Project"/>
+
+  <%!-- Add 1..N Items to Disbursement. Filter UI --%>
+  <fieldset phx-feedback-for="disbursement[disbursed_item_ids]" id="disbursed-items-qty">
+  <.filter_inputs inputs="#disbursed-items-qty .item-filter-unit" label="Filter Items" class="my-1" />
+      <legend class="mb-2 text-sm font-semibold text-zinc-800">Items</legend>
+      <%!-- Server Error Messages --%>
+      <.error :for={
+      msg <-
+        Keyword.filter(@changeset.errors, fn {key, _error} -> key == :quantity_insufficient end)
+        |> Enum.map(fn {_key, value} -> translate_error(value) end)
+    }><%= msg %></.error>
+      
+      <%!-- Input Set --%>
+      <div class="flex flex-col gap-3">
+        <p class="text-sm leading-6 text-zinc-700">Quantity</p>
+        <div
+          :for={%{label: label, value: value, quantity: quantity, item_stock: item_stock} <- item_checkboxes(@changeset)}
+          class="item-filter-unit flex items-center gap-3 break-all"
+        >
+          <input type="number" name={"disbursement[disbursed_items][#{value}][quantity]"}
+            value={quantity}
+            min="1"
+            id={"disbursed_item_ids-#{value}"}
+            class={[
+              "w-20 rounded-lg text-zinc-900 focus:ring-0 sm:text-sm sm:leading-6",
+              "disabled:bg-zinc-100 disabled:text-zinc-500 disabled:border-zinc-200",
+              "phx-no-feedback:border-zinc-300 phx-no-feedback:focus:border-zinc-400",
+              @changeset.errors[:quantity_insufficient] == nil && "border-zinc-300 focus:border-zinc-400",
+              @changeset.errors[:quantity_insufficient] != nil && "border-rose-400 focus:border-rose-400"
+            ]}
+          />
+          <div>
+            <label for={"disbursed_item_ids-#{value}"} >
+              <span class="text-sm leading-6 text-zinc-600 font-semibold"><%= label %></span>
+              <%!-- Only show stock levels when creating a new Disbursement, since
+              editing an existing Disbursement does not affect Item quantities --%>
+              <%= if @action == "/disbursement" do %>
+                <p class="text-xs text-zinc-600">
+                <span class="font-semibold"><%= item_stock %></span>
+                in Stock
+                </p>
+              <% end %>
+            </label>
+          </div>
+        </div>
+      </div>
+      
+      <%!-- Help Text --%>
+      <span class="text-xs text-zinc-600">Include one or many items in this disbursement</span>
+    </fieldset>
+
+  <:actions>
+    <.button>Save Disbursement</.button>
+  </:actions>
+</.simple_form>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const dateInput = document.getElementById("date-disbursement");
+    if (!dateInput.valueAsDate){
+    dateInput.valueAsDate = new Date();
+  }
+  else{
+    dateInput.valueAsDate = dateInput;
+  }
+  });
+</script>
+
+

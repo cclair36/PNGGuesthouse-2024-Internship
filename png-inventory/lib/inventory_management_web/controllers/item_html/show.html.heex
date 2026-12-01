@@ -1,0 +1,35 @@
+<.header class="break-words">
+  Item: <%= if @item.deleted_at == nil do
+  @item.name 
+  else
+    @item.name <> ", DELETED"
+  end%>
+  <%!-- <:subtitle>database record</:subtitle> --%>
+  <:actions>
+    <%= if @item.deleted_at == nil do %>
+    <.link href={~p"/item/#{@item}/edit"}>
+      <.button>Edit item</.button>
+    </.link>
+  <% end %>
+  </:actions>
+</.header>
+
+<.list>
+  <:item title="Name" is_item= "true" class="break-all"><%= @item.name %></:item>
+  <:item title="Price (in Kina)" is_item= "true"><%= "K" <> to_string(@item.price) %></:item>
+  <:item title="Quantity" is_item= "true"><%= @item.quantity %></:item>
+  <:item title="Last Updated By" is_item= "false"> <%= @item.submitter %> </:item>
+  <:item title="Deleted at" is_item= "true" value = {to_string(@item.deleted_at)}><%= 
+  if @item.deleted_at == nil do
+    "N/A"
+    else
+  p = Timex.shift(@item.deleted_at, hours: 10)
+  p2 = String.slice(to_string(p), 8..9) <> " " <>
+   Timex.month_name(Kernel.elem(Integer.parse(String.slice(to_string(p), 5..6)), 0)) <> " " <>
+ String.slice(to_string(p), 0..3) <>  " at " <> Timex.format!(p, "{h12}:{m}:{s} {AM}")
+   p2
+  end
+   %></:item>
+</.list>
+
+<.back navigate={~p"/item"}>Back to Item List</.back>

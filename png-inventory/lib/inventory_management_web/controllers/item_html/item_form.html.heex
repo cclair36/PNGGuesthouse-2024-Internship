@@ -1,0 +1,72 @@
+<style>
+
+
+
+  #hidden{
+    display: none
+  }
+  #deleted_at{
+    display: none
+  }
+</style>
+<%!-- price of a single item in kina --%>
+
+<.simple_form :let={f} for={@changeset} action={@action}>
+  <.error :if={@changeset.action}>
+    Oops, something went wrong! Please check the errors below.
+  </.error>
+  <.input field={f[:name]} type="text" autocomplete="off" label="Name of Item" maxlength="250"/>
+  <div>
+    <p class = "text-sm font-semibold leading-6 text-zinc-800"> Price of a single item in kina</p>
+    <div class="flex flex-grow items-center">
+      <p class= "mr-2 mt-2 text-sm font-semibold leading-6 text-zinc-800">K</p> 
+      <div class = "flex-grow">
+        <.input field={f[:price]} type="number" step="any" min = "0"/>
+      </div>
+    </div>
+  </div>
+  
+  <.input field={f[:quantity]} type="number" label="Quantity of Individual Items" min = "0"/>
+  <.s_dropdown id="input-submitter" placeholder= "Start Typing" field={f[:submitter]} changeset={@changeset} />
+  <%= if @action != "/item" do %>
+   <.input field={f[:deleted_at]} disabled id = "deleted_at" value = {Timex.Timezone.convert(Timex.now(), Timex.Timezone.get("Australia/Brisbane", Timex.now()))}/>
+   <% end %>
+  <:actions>
+    <.button>Save Item</.button>
+    <%= if (@action != "/item") do %>
+    <div class="order-first">
+        <%= if @action != "/item" do %>
+        <button id="delete" class="phx-submit-loading:opacity-75 rounded-lg bg-red-600
+                hover:bg-zinc-700 mt-5 py-2 px-3 text-sm font-semibold leading-6
+                text-white active:text-white/80"> Delete This Item </button>
+      <p class = "text-zinc-600 text-xs">This is permanent.</p>
+      <% end  %>
+    </div>
+    <% end %>
+  </:actions>
+</.simple_form>
+
+<script>
+  
+ document.addEventListener("DOMContentLoaded", function(){
+  document.getElementById("delete").addEventListener("click", function(event) {
+    let x = document.getElementById("deleted_at")
+    if (confirm("Are you SURE you want to delete this item?") != true){
+          event.preventDefault();
+        }
+        else{
+          x.disabled = false;
+        }
+  })
+  document.getElementById("possible-add").addEventListener("click", function(event) {
+    let checkElement = document.getElementById("check");
+    let checkVal = checkElement.value;
+    console.log(checkVal)
+    if (checkVal){
+      if (confirm("Are you SURE you want to delete this item?") != true){
+        event.preventDefault()
+      }
+    }
+  });
+})
+</script>

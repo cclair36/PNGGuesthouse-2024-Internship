@@ -1,0 +1,63 @@
+<div class="container mx-auto">
+  <div class="flex justify-between items-center">
+    <.header> Reports </.header>
+  </div>
+</div>
+
+<div class="container mx-auto">
+  <div class="flex justify-between items-center">
+    <.simple_form :let={f} for={@changeset} action={~p"/report"}>
+    <.input field={f[:month]} type="month" label="Select a Month"/>
+    <:actions>
+    <.button> Search </.button>
+    </:actions>
+    </.simple_form>
+ </div>
+</div>
+
+<div class="container mx-auto">
+  <div class="flex justify-between items-center">
+    <h1 class = "month-year text-lg text-zinc-700 mt-6 font-bold"> <%= @month_year %></h1>
+    <div id="month-container" month_year= {@month_year} data-month = {
+      if @finance_report != [] do
+      p = @finance_report |> Enum.fetch!(0)  |> Enum.map(fn {k, _v} -> k end) |> Enum.map(fn x -> Atom.to_string(x) <> "~" end) |> List.duplicate(1)
+      p2 = for x <- @finance_report do
+        Enum.map(x, fn {_k, v} -> to_string(v) <> "~" end)
+      end
+      p ++ p2
+      end}>  
+    </div>
+    <a id="csv-button" class="phx-submit-loading:opacity-75 rounded-lg bg-zinc-900 
+                  hover:bg-zinc-700 mt-5 py-2 px-3 text-sm gap-4 font-semibold leading-6 
+                  text-white active:text-white/80"> CSV Export </a> 
+  </div>
+</div>
+<.table id="report" rows={@finance_report}>
+  <:col :let={report} label ="Project"> <%= Keyword.fetch!(report, :project) %> </:col>
+  <:col :let={report} label="Account"><%= Keyword.fetch!(report, :account)%></:col>
+  <:col :let={report} label="Total"><%= "K" <> to_string(Keyword.fetch!(report, :total)) %></:col>
+  <:col :let={report} label="Recipients"><%= Keyword.fetch!(report, :recipients) %></:col>
+</.table>
+ <script>
+  document.addEventListener("DOMContentLoaded", function() {
+      document.getElementById("csv-button").addEventListener("click", function(event) {
+       var p = document.getElementById("month-container")
+       var p2 = p.getAttribute("data-month")
+       var arr = p2.split("~")
+       let nestedArray = [
+       ];
+        for (var i = 0; i < arr.length-1; i = i+4){
+          nestedArray.push(arr.slice(i, i+4))
+        }
+       let csvContent = ''
+       nestedArray.forEach(row => {
+       csvContent += row.join(',') + '\n'})
+       const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8,' })
+       const objUrl = URL.createObjectURL(blob)
+       let button = document.getElementById("csv-button");
+       button.setAttribute('href', objUrl)
+       var monthYear = p.getAttribute("month_year")
+       button.setAttribute('download', monthYear + ' Monthly Report.csv')
+      });
+  })
+ </script>

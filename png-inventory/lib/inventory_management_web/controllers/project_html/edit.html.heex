@@ -1,0 +1,8 @@
+<.header>
+  Edit <%= @project.name %>
+  <:subtitle>Use this form to manage project records in your database.</:subtitle>
+</.header>
+
+<.project_form changeset={@changeset} action={~p"/project/#{@project}"} />
+
+<.back navigate={~p"/project"}>Back to project</.back>

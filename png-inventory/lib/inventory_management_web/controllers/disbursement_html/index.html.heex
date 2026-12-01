@@ -1,0 +1,27 @@
+<.header>
+  List of Disbursements
+  <:actions>
+    <.link href={~p"/disbursement/new"}>
+      <.button>New Disbursement</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table id="disbursement" rows={@disbursement_collection} row_click={&JS.navigate(~p"/disbursement/#{&1}")}>
+  <:col :let={disbursement} label="Occured at"><%= disbursement.occured_at %></:col>
+  <:col :let={disbursement} label="Recipient"><%= disbursement.recipient %></:col>
+  <:col :let={disbursement} label="Submitter"><%= disbursement.submitter %></:col>
+  <:col :let={disbursement} label="Project"><%= disbursement.project.name %></:col>
+  <:col :let={disbursement} label="Account"><%= disbursement.account.name%></:col>
+  <:action :let={disbursement}>
+    <div class="sr-only">
+      <.link navigate={~p"/disbursement/#{disbursement}"}>Show</.link>
+    </div>
+    <.link navigate={~p"/disbursement/#{disbursement}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={disbursement}>
+    <.link href={~p"/disbursement/#{disbursement}"} method="delete" data-confirm="Are you sure?">
+      Delete
+    </.link>
+  </:action>
+</.table>

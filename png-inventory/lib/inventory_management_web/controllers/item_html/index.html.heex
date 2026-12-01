@@ -1,0 +1,23 @@
+<.header>
+  Items
+  <:actions>
+    <.link href={~p"/item/new"}>
+      <.button>New Item</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table id="item" rows={@item_collection} row_click={
+  &JS.navigate(~p"/item/#{&1}")
+  }>
+  <:col :let={item} label="Name"><%= item.name %></:col>
+  <:col :let={item} label="Price (in Kina)"><%= "K" <> to_string(item.price) %></:col>
+  <:col :let={item} label="Quantity"><%= item.quantity %></:col>
+  <:col :let={item} label="Last Updated By"> <%= item.submitter %> </:col>
+  <:action :let={item}>
+    <div class="sr-only">
+      <.link navigate={~p"/item/#{item}"}>Show</.link>
+    </div>
+    <.link navigate={~p"/item/#{item}/edit"}>Edit</.link>
+  </:action>
+</.table>

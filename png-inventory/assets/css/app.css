@@ -1,0 +1,16 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* This file is for your main application CSS */
+
+/* Override display: * if the hidden attribute is present 
+   See: https://github.com/tailwindlabs/tailwindcss/issues/9979 */
+[hidden] {
+  display: none !important;
+}
+
+/* Ensure the mobile menu overlays the content */
+#mobile-menu {
+  z-index: 1000;
+}

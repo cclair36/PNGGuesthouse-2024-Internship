@@ -1,0 +1,60 @@
+<.header>
+  Disbursement
+  <:subtitle>
+    Receipt of Disbursement on <%= @formatted_date %> to <%= @disbursement.recipient %> for Project <%= @disbursement.project.name %>
+  </:subtitle>
+  <:actions>
+    <.link href={~p"/disbursement/#{@disbursement}/edit"}>
+      <.button>Edit disbursement</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.list>
+  <:item title="Occured at" is_item="false"><%= @formatted_date %></:item>
+  <:item title="Recipient" is_item="false"><%= @disbursement.recipient %></:item>
+  <:item title="Submitter" is_item="false"><%= @disbursement.submitter %></:item>
+  <:item title="Disbursement Account" is_item="false"><%= @disbursement.account.name %></:item>
+  <:item title="Project Disbursed To" is_item="false"><%= @disbursement.project.name %></:item>
+</.list>
+
+<.section>
+  <.section_header>Items</.section_header>
+
+  <.table
+    id="disbursed-items"
+    rows={@disbursement.disbursed_items}
+    row_click={fn disbursed_item -> JS.navigate(~p"/item/#{disbursed_item.item.id}") end} 
+    class="mt-5"
+  >
+  <%!-- instead of &1, need disbursed_item.item  --%>
+    <:col :let={disbursed_item} label="Name"><%= disbursed_item.item.name %></:col>
+    <:col :let={disbursed_item} label="Quantity"><%= disbursed_item.quantity %></:col>
+    <:col :let={disbursed_item} label="Price at Disbursement">
+      K<%= disbursed_item.price_at_disbursement %>
+    </:col>
+    <:col :let={disbursed_item} label="Item Total">
+      K<%= Decimal.mult(disbursed_item.price_at_disbursement, disbursed_item.quantity) %>
+    </:col>
+    <:summary>
+      <tr class="">
+        <th scope="row" class="py-4 pr-6 text-left border-t-2 border-zinc-800">Total</th>
+        <td class="py-4 pr-6 text-sm font-semibold border-t-2 border-zinc-800">
+          <%= Enum.reduce(@disbursement.disbursed_items, 0, fn item, sum ->
+            sum + item.quantity
+          end) %> Items
+        </td>
+        <td class="py-4 pr-6 text-left border-t-2 border-zinc-800"></td>
+        <td class="py-4 pr-6 text-sm font-semibold border-t-2 border-zinc-800">
+          K<%= Enum.reduce(@disbursement.disbursed_items, 0, fn item, sum ->
+            item.price_at_disbursement
+            |> Decimal.mult(item.quantity)
+            |> Decimal.add(sum)
+          end) %>
+        </td>
+      </tr>
+    </:summary>
+  </.table>
+</.section>
+
+<.back navigate={~p"/disbursement"}>Back to Disbursements</.back>

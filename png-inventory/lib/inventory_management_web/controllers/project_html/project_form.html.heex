@@ -1,0 +1,47 @@
+<.simple_form :let={f} for={@changeset} action={@action}>
+  <.error :if={@changeset.action}>
+    Oops, something went wrong! Please check the errors below.
+  </.error>
+  <.input field={f[:project_id]} type="text" label="Project ID" maxlength="250"/>
+  <.input field={f[:name]} type="text" label="Name" maxlength="250"/>
+  <%= if @action != "/project" do %>
+    <.input type = "hidden" field={f[:deleted_at]} disabled id = "deleted_at" value = {Timex.Timezone.convert(Timex.now(), Timex.Timezone.get("Australia/Brisbane", Timex.now()))}/>
+  <% end %>
+  <:actions>
+    <.button>Save Project</.button>
+    <%= if (@action != "/project") do %>
+    <div class="order-first">
+        <%= if @action != "/project" do %>
+        <button id="delete" class="phx-submit-loading:opacity-75 rounded-lg bg-red-600
+                hover:bg-zinc-700 mt-5 py-2 px-3 text-sm font-semibold leading-6
+                text-white active:text-white/80"> Delete This Project </button>
+      <p class = "text-zinc-600 text-xs">This is permanent.</p>
+      <% end  %>
+    </div>
+    <% end %>
+  </:actions>
+</.simple_form>
+<script>
+
+ document.addEventListener("DOMContentLoaded", function(){
+  document.getElementById("delete").addEventListener("click", function(event) {
+    let x = document.getElementById("deleted_at")
+    if (confirm("Are you SURE you want to delete this item?") != true){
+          event.preventDefault();
+        }
+        else{
+          x.disabled = false;
+        }
+  })
+  document.getElementById("possible-add").addEventListener("click", function(event) {
+    let checkElement = document.getElementById("check");
+    let checkVal = checkElement.value;
+    console.log(checkVal)
+    if (checkVal){
+      if (confirm("Are you SURE you want to delete this item?") != true){
+        event.preventDefault()
+      }
+    }
+  });
+})
+</script>

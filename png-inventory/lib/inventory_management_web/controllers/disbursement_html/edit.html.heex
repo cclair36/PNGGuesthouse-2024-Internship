@@ -1,0 +1,9 @@
+<.header>
+  Edit Disbursement <%= @disbursement.id %>
+  <:subtitle>Use this form to manage disbursement records in your database.</:subtitle>
+</.header>
+
+<.disbursement_form changeset={@changeset} action={~p"/disbursement/#{@disbursement}"} />
+<.edit_note topic = "disbursement"/>
+
+<.back navigate={~p"/disbursement"}>Back to disbursement</.back>

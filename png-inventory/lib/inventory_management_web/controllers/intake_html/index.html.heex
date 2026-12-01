@@ -1,0 +1,28 @@
+<.header>
+  Intakes
+  <:actions>
+    <.link href={~p"/intake/new"}>
+      <.button>New Intake</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table id="intake" rows={@intake_collection} row_click={&JS.navigate(~p"/intake/#{&1}")}>
+  <:col :let={intake} label="Occured at"><%= intake.occured_at %></:col>
+  <:col :let={intake} label ="Item"> <%= intake.item.name %> </:col>
+  <:col :let={intake} label="Price per item (in Kina)"><%= "K" <> to_string(intake.price_at_intake) %></:col>
+  <:col :let={intake} label="Quantity"><%= intake.quantity %></:col>
+  <:col :let={intake} label="Submitter"><%= intake.submitter %></:col>
+  <:col :let={intake} label="Notes"><%= intake.notes %></:col>
+  <:action :let={intake}>
+    <div class="sr-only">
+      <.link navigate={~p"/intake/#{intake}"}>Show</.link>
+    </div>
+    <.link navigate={~p"/intake/#{intake}/edit"}>Edit</.link>
+  </:action>
+  <:action :let={intake}>
+    <.link href={~p"/intake/#{intake}"} method="delete" data-confirm="Are you sure?">
+      Delete
+    </.link>
+  </:action>
+</.table>

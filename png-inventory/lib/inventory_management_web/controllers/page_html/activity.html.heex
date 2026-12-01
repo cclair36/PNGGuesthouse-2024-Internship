@@ -1,0 +1,355 @@
+<style>
+  span {
+    word-break: break-all;
+  }
+  span.text-xs{
+    word-break: normal;
+  }
+
+  .item-change{
+    word-break: break-all;
+    font-size: 0.75rem;
+  }
+</style>
+<.header>Activity Page</.header>
+
+<ul class="flex flex-wrap text-sm font-medium text-center text-gray-500 border-b border-gray-200">
+    <button class="tabButton me-2" onclick="openTab(event, 'Tab1')"> 
+        <a href="#" aria-current="page" class="inline-block p-4 text-primary bg-gray-100 rounded-t-lg active">All Activities</a>
+    </button>
+    <button class="tabButton me-2" onclick="openTab(event, 'Tab2')">
+        <a href="#" aria-current="page" class="inline-block p-4 rounded-t-lg hover:text-gray-600 hover:bg-orange-50">Filter by Activity Type</a>
+    </button>
+    <button class="tabButton me-2" onclick="openTab(event, 'Tab3')">
+        <a href="#" class="inline-block p-4 rounded-t-lg hover:text-gray-600 hover:bg-orange-50">Filter by Item</a>
+    </button>
+</ul>
+
+<div id="Tab1" class="tabcontent">
+<%= for {date, items} <- @grouped_by_date do %>
+<div class="p-5 mb-4 border border-gray-100 rounded-lg bg-gray-50" >
+    <time class="text-lg font-semibold text-gray-900"><%= Timex.format!(date, "{0D} {Mfull} {YYYY}") %></time>
+    <ol class="mt-3 divide-y divider-gray-200">
+    <%= for item <- items do %>
+        <%= cond do %>
+            <% item.source == "intake" -> %>
+                <li>
+                    <a href={~p"/intake/#{item.id}"} class="items-center block p-3 sm:flex hover:bg-orange-100">
+                        <div class="text-gray-600">
+                            <div class="text-base font-normal">
+                            <span class="font-medium text-gray-900"><%= item.submitter %> </span> performed an
+                                <span class="font-medium text-gray-900"><%= item.source %></span> 
+                                of <span class="font-medium text-gray-900"> <%= item.name %> </span>
+                                on <span class="font-medium text-gray-900"> <%= Timex.format!(item.occured_at, "{0D} {Mfull} {YYYY}") %> </span>
+                                <%!-- on <%= item.occured_at %> --%>
+                           which added <span class="font-medium text-gray-900"> <%= item.quantity  %> units to the inventory. </span>
+                           The unit price of this item at the time was <span class="font-medium text-gray-900"> K<%= item.price  %>. </span>
+                            <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                           %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %></span>  
+                            </div>
+                            <span class="inline-flex items-center text-xs font-normal text-gray-500"></span>
+                        </div>
+                    </a>
+                </li>
+            <% item.source == "item_history" -> %>
+                <li>
+                    <a href={~p"/item/#{item.item}"}  class="items-center block p-3 sm:flex hover:bg-orange-100">
+                        <div class="text-gray-600">
+                            <%= if item.field_name do %>
+                                  <%= if item.field_name == "name" do %>
+                                    <div class="text-base font-normal">
+                                      <span class= "font-medium text-gray-900"> <%= item.submitter %> </span> performed a  
+                                      <span class="font-medium text-gray-900"><%= item.field_name %> update </span> 
+                                      of <span class="font-medium text-gray-900"> <%= item.value_before %></span>
+                                      <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                      Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                      #to_string(DateTime.to_time(png_time_am_pm))
+                                      #String.slice(png_time_only, 0..7)
+                                      %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %> </span>  
+                                  </div>
+                                  <% else %>
+                                    <div class="text-base font-normal">
+                                      <span class= "font-medium text-gray-900"> <%= item.submitter %> </span> performed a  
+                                      <span class="font-medium text-gray-900"><%= item.field_name %> update </span> 
+                                      of <span class="font-medium text-gray-900"> <%= item.item_name %></span>
+                                      <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                      Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                      %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %> </span>   
+                                  </div>
+                                  <% end %>
+                                  <span class="item-change inline-flex items-center font-normal text-gray-500">
+                                      <%= item.value_before %> → <%= item.value_after %>
+                                  </span> 
+                            <% else %>
+                                <div class="text-base font-normal">  
+                                <span class="font-medium text-gray-900"><%= item.submitter %></span> <%= item.action %> the item called
+                                <span class="font-medium text-gray-900"> <%= item.item_name %></span> 
+                                <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                      Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %> </span>  
+                                </div>
+                            <% end %>
+                        </div>
+                    </a>
+                </li>
+            <% item.source == "disbursement" -> %>
+                <li>
+                    <a href= {~p"/disbursement/#{item.id}"} class="items-center block p-3 sm:flex hover:bg-orange-100">
+                        <div class="text-gray-600">
+                            <div class="text-base font-normal">
+                                <span class="font-medium text-gray-900"><%= item.submitter %></span>
+                                performed a 
+                                <span class="font-medium text-gray-900"><%= item.source %></span> 
+                                of 
+                                <span class="font-medium text-gray-900"><%= item.disbursed_item_count %></span>
+                                <%= if item.disbursed_item_count == 1 do %>
+                                    Item to
+                                <% else %>
+                                    Items to 
+                                <% end %> 
+                                <span class="font-medium text-gray-900"><%= item.recipient %></span>.
+                                
+                                <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                  Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %> </span>  
+                            </div>
+                            <span class="inline-flex items-center text-xs font-normal text-gray-500"></span>
+                        </div>
+                    </a>
+                </li>
+            <% true -> %>
+                <p>Error</p>
+        <% end %>
+    <% end %>
+    </ol>
+</div>
+<% end %>
+</div>
+
+<%!-- Sort by item or intake or disbursement --%>
+<div id="Tab2" class="tabcontent">
+<% titles = @grouped_by_source|> Enum.map(fn {name, _items} -> name end) %>
+<%= for {{_source, items}, index} <- Enum.with_index(@grouped_by_source) do %>
+<div class="p-5 mb-4 border border-gray-100 rounded-lg bg-gray-50" >
+    <h1 class="text-lg font-semibold text-gray-900"><%= Enum.at(titles, index) %></h1>
+    <ol class="mt-3 divide-y divider-gray-200">
+        <%= for item <- items do %>
+            <%= cond do %>
+                <% item.source == "intake" -> %>
+                    <li>
+                        <a href={~p"/intake/#{item.id}"} class="items-center block p-3 sm:flex hover:bg-orange-100">
+                            <div class="text-gray-600">
+                              <div class="text-base font-normal">
+                                <span class="font-medium text-gray-900"><%= item.submitter %> </span> performed an
+                                <span class="font-medium text-gray-900"><%= item.source %></span> 
+                                of <span class="font-medium text-gray-900"> <%= item.name %> </span> 
+                                on <span class="font-medium text-gray-900"> <%= Timex.format!(item.occured_at, "{0D} {Mfull} {YYYY}") %>. </span>
+                                which added <span class="font-medium text-gray-900"> <%= item.quantity  %> units to the inventory. </span>
+                                The unit price of this item at the time was <span class="font-medium text-gray-900"> K<%= item.price  %>. </span>
+                                <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                      Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                 %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %></span>  
+                              </div>
+                              <span class="inline-flex items-center text-xs font-normal text-gray-500"></span>
+                            </div>
+                        </a>
+                    </li>
+                <% item.source == "item_history" -> %>
+                    <li>
+                        <a href= {~p"/item/#{item.item}"} class="items-center block p-3 sm:flex hover:bg-orange-100">
+                            <div class="text-gray-600">
+                                <%= if item.field_name do %>
+                                  <%= if item.field_name == "name" do %>
+                                    <div class="text-base font-normal">
+                                      <span class= "font-medium text-gray-900"> <%= item.submitter %> </span> performed a  
+                                      <span class="font-medium text-gray-900"><%= item.field_name %> update </span> 
+                                      of <span class="font-medium text-gray-900"> <%= item.value_before %></span>
+                                      <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                      Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                      %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %> </span>  
+                                  </div>
+                                  <% else %>
+                                    <div class="text-base font-normal">
+                                      <span class= "font-medium text-gray-900"> <%= item.submitter %> </span> performed a  
+                                      <span class="font-medium text-gray-900"><%= item.field_name %> update </span> 
+                                      of <span class="font-medium text-gray-900"> <%= item.item_name %></span>
+                                      <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                      Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                      %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %> </span>   
+                                  </div>
+                                  <% end %>
+                                  <span class="inline-flex items-center text-xs font-normal text-gray-500">
+                                      <%= item.value_before %> → <%= item.value_after %>
+                                  </span> 
+                                <% else %>
+                                    <div class="text-base font-normal">  
+                                    <span class="font-medium text-gray-900"><%= item.submitter %></span> <%= item.action %> the item called
+                                    <span class="font-medium text-gray-900"> <%= item.item_name %></span> 
+                                    <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                      Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                    %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %> </span>  
+                                    </div>
+                                <% end %>
+                            </div>
+                        </a>
+                    </li>
+                <% item.source == "disbursement" -> %>
+                    <li>
+                    <a href= {~p"/disbursement/#{item.id}"} class="items-center block p-3 sm:flex hover:bg-orange-100">
+                        <div class="text-gray-600">
+                            <div class="text-base font-normal">
+                                <span class="font-medium text-gray-900"><%= item.submitter %></span>
+                                performed a 
+                                <span class="font-medium text-gray-900"><%= item.source %></span> 
+                                of 
+                                <span class="font-medium text-gray-900"><%= item.disbursed_item_count %></span>
+                                <%= if item.disbursed_item_count == 1 do %>
+                                    Item to
+                                <% else %>
+                                    Items to 
+                                <% end %> 
+                                <span class="font-medium text-gray-900"><%= item.recipient %></span>.
+                                
+                                <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                  Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %> </span>  
+                            </div>
+                            <span class="inline-flex items-center text-xs font-normal text-gray-500"></span>
+                        </div>
+                    </a>
+                </li>
+                <% true -> %>
+                    <p>Error</p>
+            <% end %>
+        <% end %>
+    </ol>
+</div>
+<% end %>
+</div>
+
+<div id="Tab3" class="tabcontent">
+<%titles = @grouped_by_item|> Enum.map(fn {name, _items} -> name end)%>
+
+  <%= for {{_name, items}, index} <- Enum.with_index(@grouped_by_item) do %>
+    <div class="p-5 mb-4 border border-gray-100 rounded-lg bg-gray-50">
+      <h1 class="text-lg font-semibold text-gray-900"><%= Enum.at(titles, index) %></h1>
+      
+      <ol class="mt-3 divide-y divider-gray-200">
+        <%= for item <- items do %>
+          <%= cond do %>
+            <% item.source == "intake" -> %>
+              <li>
+                <a
+                  href={~p"/intake/#{item.id}"}
+                  class="items-center block p-3 sm:flex hover:bg-orange-100"
+                >
+                  <div class="text-gray-600">
+                    <div class="text-base font-normal">
+                      <span class="font-medium text-gray-900"><%= item.submitter %></span>
+                      performed an
+                      <span class="font-medium text-gray-900"><%= item.source %></span>
+                      of <span class="font-medium text-gray-900"><%= item.name %>.</span>
+                      on <span class="font-medium text-gray-900"> <%= Timex.format!(item.occured_at, "{0D} {Mfull} {YYYY}") %> </span>
+
+                      <%!-- on <%= item.occured_at %> --%> which added
+                      <span class="font-medium text-gray-900">
+                        <%= item.quantity %> units to the inventory.
+                      </span>
+                      The unit price of this item at the time was
+                      <span class="font-medium text-gray-900">K<%= item.price %>.</span>
+                    <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                      Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %> </span>  
+                    </div>
+                    
+                    <span class="inline-flex items-center text-xs font-normal text-gray-500">
+                    </span>
+                  </div>
+                </a>
+              </li>
+            <% item.source == "item_history" -> %>
+              <li>
+                <a
+                  href={~p"/item/#{item.item}"}
+                  class="items-center block p-3 sm:flex hover:bg-orange-100"
+                >
+                  <div class="text-gray-600">
+                    <%= if item.field_name do %>
+                      <div class="text-base font-normal">
+                        <span class="font-medium text-gray-900"><%= item.submitter %></span>
+                        performed a
+                        <span class="font-medium text-gray-900">
+                          <%= item.field_name %> update
+                        </span>
+                        of <span class="font-medium text-gray-900"><%= item.item_name %></span>
+                        on <span class="font-medium text-gray-900"> <%= Timex.format!(item.occured_at, "{0D} {Mfull} {YYYY}") %> </span>
+                        <span class="text-xs">at <%= item.time_at %>.</span>
+                      </div>
+                      
+                      <span class="inline-flex items-center text-xs font-normal text-gray-500">
+                        <%= item.value_before %> → <%= item.value_after %>
+                      </span>
+                    <% else %>
+                      <div class="text-base font-normal">
+                        <span class="font-medium text-gray-900"><%= item.submitter %></span> <%= item.action %> the item called
+                        <span class="font-medium text-gray-900"><%= item.item_name %></span>
+                      on <span class="font-medium text-gray-900"> <%= Timex.format!(item.occured_at, "{0D} {Mfull} {YYYY}") %> </span>
+                       <span class="text-xs"> Entered at <%= png_time = Timex.shift(item.inserted, hours: 10) 
+                                      Timex.format!(png_time, "{h12}:{m}:{s} {AM}")
+                                %> on <%= Timex.format!(DateTime.to_date(png_time), "{0D} {Mfull} {YYYY}") %> </span>  
+                      </div>
+                    <% end %>
+                  </div>
+                </a>
+              </li>
+              <%!-- implement for disbursements later --%>
+            <%!-- <% item.source == "disbursement" -> %>
+              <li>
+                <a
+                  href={~p"/disbursement/#{item.id}"}
+                  class="items-center block p-3 sm:flex hover:bg-orange-100"
+                >
+                  <div class="text-gray-600">
+                    <div class="text-base font-normal">
+                      <span class="font-medium text-gray-900"><%= item.submitter %></span>
+                      performed a
+                      <span class="font-medium text-gray-900"><%= item.source %></span>
+                      of <span class="font-medium text-gray-900"> womp not yet</span>.
+                    </div>
+                    
+                    <span class="inline-flex items-center text-xs font-normal text-gray-500">
+                    </span>
+                  </div>
+                </a>
+              </li> --%>
+            <% true -> %>
+              <p>Error</p>
+          <% end %>
+        <% end %>
+      </ol>
+    </div>
+  <% end %>
+</div>
+
+<script>
+function openTab(evt, tabName) {
+  var i, tabcontent, tabButtons;
+  tabcontent = document.getElementsByClassName("tabcontent");
+  for (i = 0; i < tabcontent.length; i++) {
+    tabcontent[i].style.display = "none";
+  }
+  // Get all elements with class="tabButton" and remove active styling
+  tabbuttons = document.getElementsByClassName("tabButton");
+  for (i = 0; i < tabbuttons.length; i++) {
+    tabbuttons[i].querySelector("a").classList.remove("text-primary", "bg-gray-100", "active");
+    tabbuttons[i].querySelector("a").classList.add("hover:text-gray-600", "hover:bg-orange-50");
+  }
+  document.getElementById(tabName).style.display = "block";
+    evt.currentTarget.querySelector("a").classList.add("text-primary", "bg-gray-100", "active");
+    evt.currentTarget.querySelector("a").classList.remove("hover:text-gray-600", "hover:bg-orange-50");
+  }
+document.addEventListener('DOMContentLoaded', (event) => {
+  document.querySelector('.tabButton').click();
+});
+</script>

@@ -1,0 +1,84 @@
+<style>
+  .box {
+    color: white !important;
+    font-weight: bold;
+    height: 15em;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    padding-left: 50px;
+    padding-right: 50px;
+  }
+
+  .title {
+    font-family: "Lucida Console","Courier New", monospace;
+    font-weight: bold;
+    font-size: x-large;
+  }
+
+  .svg-icon {
+      margin-bottom: 1.5em;
+      height: 7rem;
+      width: 7rem;
+    }
+  @media only screen and (max-width: 500px) {
+    .box {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+  }
+
+</style>
+<h1 class="py-3 mt-3 flex title tracking-wider justify-center">PNG GUESTHOUSE </h1>
+<div class="flex justify-center w-full">
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-center max-w-100 px-4 py-3 sm:px-6 lg:px-8">
+    <div class="box button bg-primary rounded p-3">
+      <a href = "/intake/new">
+        <div>
+          <.icon name="hero-shopping-cart" type="outline" class="svg-icon text-secondary" />
+        </div> 
+        Create a New Intake
+      </a>
+    </div>
+    <div class="box button bg-secondary rounded p-3">
+      <a href="/disbursement/new">
+        <div>
+          <.icon name="hero-paper-airplane" type="outline" class="svg-icon text-primary" />
+        </div> 
+        Create a New Disbursement
+      </a>
+    </div>
+    <div class="box button bg-primary rounded p-3">
+      <a href = "/item">
+        <div>
+          <.icon name="hero-queue-list" type="outline" class="svg-icon text-secondary" />
+        </div> 
+        Item List
+      </a>
+    </div>
+    <div class="box button bg-secondary rounded p-3">
+      <a href = "/account/new">
+        <div>
+          <.icon name="hero-calculator" type="outline" class="svg-icon text-primary" />
+        </div> 
+        Create a New Account
+      </a>
+    </div>
+    <div class="box button bg-primary rounded p-3">
+      <a href="/project/new">
+        <div>
+          <.icon name="hero-globe-asia-australia" type="outline" class="svg-icon text-secondary" />
+        </div> 
+        Create a New Project
+      </a>
+    </div>
+    <div class="box button bg-secondary rounded p-3">
+      <a href = "/report">
+        <div>
+          <.icon name="hero-chart-bar" type="outline" class="svg-icon text-primary" />
+        </div> 
+        Reports
+      </a>
+    </div>
+  </div>
+</div>

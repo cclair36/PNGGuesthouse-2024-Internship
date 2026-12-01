@@ -1,0 +1,10 @@
+<.header>
+  Edit Intake
+  <%!-- <%= @intake.id %> --%>
+  <%!-- <:subtitle>Use this form to manage intake records in your database.</:subtitle> --%>
+</.header>
+
+<.intake_form changeset={@changeset} action={~p"/intake/#{@intake}"} />
+<.edit_note topic = "intake"/>
+
+<.back navigate={~p"/intake"}>Back to intakes</.back>

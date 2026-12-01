@@ -1,0 +1,33 @@
+<.header>
+  Project: <% if @project.deleted_at == nil do 
+    @project.name
+  else
+    @project.name <> ", DELETED"
+  end%>
+  <:subtitle>This is a project record from your database.</:subtitle>
+  <:actions>
+    <%= if @project.deleted_at == nil do %>
+    <.link href={~p"/project/#{@project}/edit"}>
+      <.button>Edit project</.button>
+    </.link>
+    <% end %>
+  </:actions>
+</.header>
+
+<.list>
+  <:item title="Project ID" is_item= "true"><%= @project.project_id %></:item>
+  <:item title="Name" is_item= "true"><%= @project.name %></:item>
+  <:item title="Deleted at" is_item = "true" value = {to_string(@project.deleted_at)}><%=
+    if @project.deleted_at == nil do
+      "N/A"
+    else
+    p = Timex.shift(@project.deleted_at, hours: 10)
+  p2 = String.slice(to_string(p), 8..9) <> " " <>
+   Timex.month_name(Kernel.elem(Integer.parse(String.slice(to_string(p), 5..6)), 0)) <> " " <>
+ String.slice(to_string(p), 0..3) <>  " at " <> String.slice(to_string(p), 11..18)
+   p2
+  end
+   %></:item>
+</.list>
+
+<.back navigate={~p"/project"}>Back to project</.back>

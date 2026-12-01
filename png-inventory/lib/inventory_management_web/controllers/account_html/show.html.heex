@@ -1,0 +1,33 @@
+<.header>
+  Account: <% if @account.deleted_at == nil do 
+    @account.name
+  else
+    @account.name <> ", DELETED"
+  end%>
+  <:subtitle>This is a account record from your database.</:subtitle>
+  <:actions>
+    <%= if @account.deleted_at == nil do %>
+    <.link href={~p"/account/#{@account}/edit"}>
+      <.button>Edit account</.button>
+    </.link>
+    <% end %>
+  </:actions>
+</.header>
+
+<.list>
+  <:item title="Account ID" is_item= "true"><%= @account.account_id %></:item>
+  <:item title="Name" is_item= "true"><%= @account.name %></:item>
+  <:item title="Deleted at" is_item = "true" value = {to_string(@account.deleted_at)}><%=
+    if @account.deleted_at == nil do
+      "N/A"
+    else
+    p = Timex.shift(@account.deleted_at, hours: 10)
+  p2 = String.slice(to_string(p), 8..9) <> " " <>
+   Timex.month_name(Kernel.elem(Integer.parse(String.slice(to_string(p), 5..6)), 0)) <> " " <>
+ String.slice(to_string(p), 0..3) <>  " at " <> String.slice(to_string(p), 11..18)
+   p2
+  end
+   %></:item>
+</.list>
+
+<.back navigate={~p"/account"}>Back to account</.back>

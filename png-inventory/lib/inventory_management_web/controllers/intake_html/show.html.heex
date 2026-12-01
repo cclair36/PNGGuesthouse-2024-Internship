@@ -1,0 +1,21 @@
+<.header>
+  Intake Record
+  <%!-- Intake Record <%= @intake.id %>
+  <:subtitle></:subtitle> --%>
+  <:actions>
+    <.link href={~p"/intake/#{@intake}/edit"}>
+      <.button>Edit intake</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.list>
+  <:item title="Time of Intake" is_item= "false"><%= @formatted_date %></:item>
+  <:item title= "Item Taken In" is_item= "false"> <%= @intake.item.name %> </:item>
+  <:item title="Price At Intake" is_item= "false"><%= "K" <>  to_string(@intake.price_at_intake) %></:item>
+  <:item title="Quantity" is_item= "false"><%= @intake.quantity %></:item>
+  <:item title="Submitter" is_item= "false"><%= @intake.submitter %></:item>
+  <:item title="Notes" is_item= "false"><%= @intake.notes %></:item>
+</.list>
+
+<.back navigate={~p"/intake"}>Back to intakes</.back>

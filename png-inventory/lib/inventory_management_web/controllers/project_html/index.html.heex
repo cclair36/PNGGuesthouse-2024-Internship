@@ -1,0 +1,19 @@
+<.header>
+  Project Listing
+  <:actions>
+    <.link href={~p"/project/new"}>
+      <.button>New Project</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.table id="project" rows={@project_collection} row_click={&JS.navigate(~p"/project/#{&1}")}>
+  <:col :let={project} label="Project ID"><%= project.project_id %></:col>
+  <:col :let={project} label="Name"><%= project.name %></:col>
+  <:action :let={project}>
+    <div class="sr-only">
+      <.link navigate={~p"/project/#{project}"}>Show</.link>
+    </div>
+    <.link navigate={~p"/project/#{project}/edit"}>Edit</.link>
+  </:action>
+</.table>
